@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Calorie Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    :root {
+      --cc-bg: #ffffff;
+      --cc-border: #e5e7eb;
+      --cc-primary: #16a34a;
+      --cc-primary-soft: #dcfce7;
+      --cc-text-main: #111827;
+      --cc-text-muted: #6b7280;
+      --cc-error: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: transparent;
+      color: var(--cc-text-main);
+    }
+
+    .cc-wrapper {
+      max-width: 420px;
+      margin: 0 auto;
+      background: var(--cc-bg);
+      border: 1px solid var(--cc-border);
+      border-radius: 12px;
+      padding: 16px 20px 20px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    .cc-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .cc-subtitle {
+      font-size: 0.85rem;
+      color: var(--cc-text-muted);
+      margin-bottom: 12px;
+    }
+
+    .cc-row {
+      margin-bottom: 10px;
+    }
+
+    .cc-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .cc-input,
+    .cc-select {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--cc-border);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .cc-input:focus,
+    .cc-select:focus {
+      border-color: var(--cc-primary);
+      box-shadow: 0 0 0 1px var(--cc-primary-soft);
+    }
+
+    .cc-radio-group,
+    .cc-activity-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.8rem;
+    }
+
+    .cc-radio-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--cc-border);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+      background: #f9fafb;
+    }
+
+    .cc-radio-pill input {
+      display: none;
+    }
+
+    .cc-radio-pill.cc-active {
+      border-color: var(--cc-primary);
+      background: var(--cc-primary-soft);
+      color: var(--cc-primary);
+      font-weight: 600;
+    }
+
+    .cc-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      margin-top: 4px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      border: none;
+      background: var(--cc-primary);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    .cc-button:hover {
+      background: #15803d;
+    }
+
+    .cc-button:active {
+      transform: translateY(1px);
+    }
+
+    .cc-note {
+      font-size: 0.75rem;
+      color: var(--cc-text-muted);
+      margin-top: 4px;
+    }
+
+    .cc-error-text {
+      font-size: 0.8rem;
+      color: var(--cc-error);
+      margin-top: 4px;
+    }
+
+    .cc-results {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--cc-border);
+      font-size: 0.9rem;
+    }
+
+    .cc-results h3 {
+      font-size: 0.95rem;
+      margin: 0 0 6px;
+    }
+
+    .cc-results p {
+      margin: 2px 0;
+    }
+
+    .cc-macros {
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #f9fafb;
+      font-size: 0.82rem;
+    }
+
+    .cc-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      background: var(--cc-primary-soft);
+      color: var(--cc-primary);
+      margin-left: 4px;
+    }
+
+    @media (max-width: 480px) {
+      .cc-wrapper {
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="cc-wrapper">
+  <div class="cc-header">
+    <div class="cc-title">Daily Calorie Needs Calculator</div>
+    <div class="cc-subtitle">
+      Estimate your daily calories and macro targets. Perfect to pair with your favorite recipes.
+    </div>
+  </div>
+
+  <form id="cc-form">
+    <!-- Gender -->
+    <div class="cc-row">
+      <span class="cc-label">Sex</span>
+      <div class="cc-radio-group" id="gender-group">
+        <label class="cc-radio-pill cc-active">
+          <input type="radio" name="gender" value="male" checked>
+          <span>Male</span>
+        </label>
+        <label class="cc-radio-pill">
+          <input type="radio" name="gender" value="female">
+          <span>Female</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Units -->
+    <div class="cc-row">
+      <span class="cc-label">Units</span>
+      <div class="cc-radio-group" id="units-group">
+        <label class="cc-radio-pill cc-active">
+          <input type="radio" name="units" value="metric" checked>
+          <span>Metric (kg / cm)</span>
+        </label>
+        <label class="cc-radio-pill">
+          <input type="radio" name="units" value="imperial">
+          <span>Imperial (lbs / in)</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Age -->
+    <div class="cc-row">
+      <label class="cc-label" for="age">Age</label>
+      <input class="cc-input" type="number" id="age" min="10" max="100" required placeholder="e.g. 28">
+    </div>
+
+    <!-- Height / Weight -->
+    <div class="cc-row">
+      <label class="cc-label" for="height">Height</label>
+      <input class="cc-input" type="number" id="height" min="80" max="250" required placeholder="e.g. 170">
+      <div class="cc-note" id="height-note">Enter height in centimeters.</div>
+    </div>
+
+    <div class="cc-row">
+      <label class="cc-label" for="weight">Weight</label>
+      <input class="cc-input" type="number" id="weight" min="30" max="250" required placeholder="e.g. 65">
+      <div class="cc-note" id="weight-note">Enter weight in kilograms.</div>
+    </div>
+
+    <!-- Activity -->
+    <div class="cc-row">
+      <span class="cc-label">Activity level</span>
+      <div class="cc-activity-group" id="activity-group">
+        <label class="cc-radio-pill cc-active">
+          <input type="radio" name="activity" value="1.2" checked>
+          <span>Sedentary</span>
+        </label>
+        <label class="cc-radio-pill">
+          <input type="radio" name="activity" value="1.375">
+          <span>Light</span>
+        </label>
+        <label class="cc-radio-pill">
+          <input type="radio" name="activity" value="1.55">
+          <span>Moderate</span>
+        </label>
+        <label class="cc-radio-pill">
+          <input type="radio" name="activity" value="1.725">
+          <span>Very active</span>
+        </label>
+      </div>
+      <div class="cc-note">
+        Sedentary = desk job, little exercise. Very active = hard training / physical job.
+      </div>
+    </div>
+
+    <!-- Goal -->
+    <div class="cc-row">
+      <span class="cc-label">Goal</span>
+      <div class="cc-radio-group" id="goal-group">
+        <label class="cc-radio-pill cc-active">
+          <input type="radio" name="goal" value="lose" checked>
+          <span>Lose weight</span>
+        </label>
+        <label class="cc-radio-pill">
+          <input type="radio" name="goal" value="maintain">
+          <span>Maintain</span>
+        </label>
+        <label class="cc-radio-pill">
+          <input type="radio" name="goal" value="gain">
+          <span>Gain muscle</span>
+        </label>
+      </div>
+    </div>
+
+    <button type="submit" class="cc-button">
+      Calculate my calories
+      <span aria-hidden="true">⚡</span>
+    </button>
+
+    <div id="cc-error" class="cc-error-text" style="display:none;"></div>
+  </form>
+
+  <div id="cc-results" class="cc-results" style="display:none;"></div>
+</div>
+
+<script>
+  (function () {
+    const form = document.getElementById('cc-form');
+    const resultsEl = document.getElementById('cc-results');
+    const errorEl = document.getElementById('cc-error');
+    const heightNote = document.getElementById('height-note');
+    const weightNote = document.getElementById('weight-note');
+
+    // Helper: toggle pill active classes
+    function setupPillGroup(groupId) {
+      const group = document.getElementById(groupId);
+      if (!group) return;
+      group.addEventListener('click', function (e) {
+        const label = e.target.closest('label');
+        if (!label || !label.classList.contains('cc-radio-pill')) return;
+        group.querySelectorAll('.cc-radio-pill').forEach(l => l.classList.remove('cc-active'));
+        label.classList.add('cc-active');
+        const radio = label.querySelector('input[type="radio"]');
+        if (radio) radio.checked = true;
+      });
+    }
+
+    setupPillGroup('gender-group');
+    setupPillGroup('units-group');
+    setupPillGroup('activity-group');
+    setupPillGroup('goal-group');
+
+    // Update notes depending on units
+    document.getElementById('units-group').addEventListener('click', function () {
+      const units = document.querySelector('input[name="units"]:checked').value;
+      if (units === 'metric') {
+        heightNote.textContent = 'Enter height in centimeters.';
+        weightNote.textContent = 'Enter weight in kilograms.';
+      } else {
+        heightNote.textContent = 'Enter height in inches.';
+        weightNote.textContent = 'Enter weight in pounds.';
+      }
+    });
+
+    function round(num) {
+      return Math.round(num);
+    }
+
+    function calculate() {
+      errorEl.style.display = 'none';
+      resultsEl.style.display = 'none';
+      resultsEl.innerHTML = '';
+
+      const gender = document.querySelector('input[name="gender"]:checked')?.value || 'male';
+      const units = document.querySelector('input[name="units"]:checked')?.value || 'metric';
+      const activityFactor = parseFloat(document.querySelector('input[name="activity"]:checked')?.value || '1.2');
+      const goal = document.querySelector('input[name="goal"]:checked')?.value || 'lose';
+
+      const age = parseInt(document.getElementById('age').value, 10);
+      const heightInput = parseFloat(document.getElementById('height').value);
+      const weightInput = parseFloat(document.getElementById('weight').value);
+
+      if (!age || !heightInput || !weightInput) {
+        errorEl.textContent = 'Please fill in age, height and weight.';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      if (age < 10 || age > 100) {
+        errorEl.textContent = 'Age should be between 10 and 100.';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      let heightCm, weightKg;
+
+      if (units === 'metric') {
+        heightCm = heightInput;
+        weightKg = weightInput;
+      } else {
+        // imperial → metric
+        heightCm = heightInput * 2.54;
+        weightKg = weightInput * 0.453592;
+      }
+
+      if (heightCm < 100 || heightCm > 230 || weightKg < 35 || weightKg > 250) {
+        errorEl.textContent = 'Please check that your height and weight values are realistic.';
+        errorEl.style.display = 'block';
+        return;
+      }
+
+      // Mifflin-St Jeor BMR
+      let bmr;
+      if (gender === 'male') {
+        bmr = 10 * weightKg + 6.25 * heightCm - 5 * age + 5;
+      } else {
+        bmr = 10 * weightKg + 6.25 * heightCm - 5 * age - 161;
+      }
+
+      const tdee = bmr * activityFactor;
+
+      let targetCalories;
+      let goalText;
+      if (goal === 'lose') {
+        targetCalories = tdee - 500;
+        goalText = 'Weight loss (approx. -0.5 kg per week)';
+      } else if (goal === 'gain') {
+        targetCalories = tdee + 300;
+        goalText = 'Muscle gain (slow & steady)';
+      } else {
+        targetCalories = tdee;
+        goalText = 'Weight maintenance';
+      }
+
+      if (targetCalories < 1200) {
+        targetCalories = 1200; // safety floor
+      }
+
+      const roundedBmr = round(bmr);
+      const roundedTdee = round(tdee);
+      const roundedTarget = round(targetCalories);
+
+      // Simple macro split: 30% protein, 40% carbs, 30% fats
+      const proteinGrams = round((roundedTarget * 0.30) / 4);
+      const carbsGrams = round((roundedTarget * 0.40) / 4);
+      const fatGrams = round((roundedTarget * 0.30) / 9);
+
+      resultsEl.innerHTML = `
+        <h3>Your daily targets <span class="cc-badge">${goalText}</span></h3>
+        <p><strong>Calories:</strong> ~${roundedTarget.toLocaleString()} kcal / day</p>
+        <p><strong>Maintenance (TDEE):</strong> ~${roundedTdee.toLocaleString()} kcal / day</p>
+        <p><strong>Basal Metabolism (BMR):</strong> ~${roundedBmr.toLocaleString()} kcal / day</p>
+
+        <div class="cc-macros">
+          <strong>Suggested daily macros:</strong><br>
+          • Protein: ~${proteinGrams} g<br>
+          • Carbs: ~${carbsGrams} g<br>
+          • Fats: ~${fatGrams} g
+          <br><br>
+          Tip: compare these numbers with the calories in your favorite recipes to plan your portions.
+        </div>
+      `;
+      resultsEl.style.display = 'block';
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      calculate();
+    });
+  })();
+</script>
+
+</body>
+</html>
